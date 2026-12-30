@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0816"><title>Почему тело не меняется? — тест</title>
+<style>
+:root{--bg:#0c0816;--text:#f5f2fa;--muted:#b3a9cc;--lilac:#b9a3f5;--purple:#8a4dff;--line:#33275a;--orange:#ff9140}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:640px;margin:auto;padding:0 20px}.top{padding:22px 0 0;color:var(--lilac);font-size:16px}
+.hero{padding:22px 0 8px}h1{font-family:"Segoe UI Black","Arial Black",system-ui,sans-serif;font-weight:900;font-size:clamp(32px,8vw,52px);line-height:1.12;margin:0 0 16px}
+.intro{margin:0 0 24px}.hero-photo img{width:100%;height:340px;object-fit:cover;object-position:50% 20%;display:block;border-radius:6px}
+.box{margin-top:40px}.progresshead{display:flex;justify-content:space-between;color:var(--lilac);font-size:14px;margin-bottom:8px}
+.bar{height:3px;background:var(--line)}.bar div{height:100%;width:0;background:var(--purple);transition:width .25s}
+.qtitle,.result h2,.soft h3{border-left:5px solid var(--purple);padding-left:12px;line-height:1.3}
+.qtitle{font-size:22px;margin:30px 0 16px}.answers{border-top:1px solid var(--line)}
+.answer{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;background:none;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:15px 6px;font:inherit;cursor:pointer}
+.answer:before{content:"•";color:var(--orange)}.answer:hover,.answer:focus-visible{background:#8a4dff1f}.answer:focus-visible,.back:focus-visible,.cta:focus-visible,.restart:focus-visible{outline:2px solid var(--lilac)}
+.answer small{margin-left:auto;color:var(--lilac);font-size:12px}.controls{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.back{border:0;background:none;color:var(--lilac);font:inherit;cursor:pointer;padding:6px 0}.back:disabled{opacity:.3;cursor:default}.hint{font-size:12px;color:var(--muted)}
+.result{display:none}.result.show{display:block}.quiz.hide{display:none}.resultlabel{color:var(--lilac);font-size:15px}
+.result h2{font-size:clamp(23px,5vw,30px);margin:12px 0 16px}
+.resultcard{margin:28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0 8px}.resultcard b{color:var(--lilac)}
+.steps{padding-left:22px}.steps li{padding:4px 0}.steps li::marker{color:var(--orange)}.soft h3{font-size:20px}
+.cta{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;padding:13px 20px;border-radius:6px;font-weight:700}.cta:hover{filter:brightness(1.12)}
+.foot{margin-top:40px;padding:18px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media(max-width:540px){.hero-photo img{height:260px}.hint{display:none}}
+</style></head><body><main class="wrap">
+<header class="top">Алекс Липень, онлайн-тренер</header>
+<section class="hero"><div class="hero-copy"><h1>Почему твоё тело не меняется?</h1><p class="intro">Я подготовил 7 вопросов, чтобы вместе разобраться, что может мешать прогрессу и с чего лучше начать.</p></div><div class="hero-photo"><img src="alex-photo.png" alt="Алекс Липень, онлайн-тренер"></div></section>
+<section class="box quiz" id="quiz" aria-live="polite"><div class="progresshead"><span id="counter">Вопрос 1 из 7</span><span id="pct">14%</span></div><div class="bar"><div id="fill"></div></div><h2 class="qtitle" id="question"></h2><div class="answers" id="answers"></div><div class="controls"><button class="back" id="back" type="button">← Назад</button><span class="hint">Выбери вариант, который ближе всего</span></div></section>
+<section class="box result" id="result" aria-live="polite"></section>
+<footer class="foot">Это короткая самопроверка, а не медицинская оценка. На изменения тела влияют здоровье, режим и множество других факторов.</footer>
+</main><script>
+const questions=[
+{q:"Как обычно устроены твои тренировки?",a:[
+["У меня есть план, которому я следую несколько недель","training"],
+["Каждый раз решаю на месте, что делать","training"],
+["Часто пропускаю: не получается встроить зал в график","recovery"],
+["Тренируюсь регулярно, но не уверен(а), что делаю достаточно","training"]]},
+{q:"Что происходит с нагрузкой со временем?",a:[
+["Понемногу добавляю вес, повторы или подходы","training"],
+["Делаю примерно одно и то же","training"],
+["Меняю упражнения и программу почти каждую неделю","training"],
+["Не отслеживаю нагрузку","training"]]},
+{q:"Как ты обычно питаешься в течение недели?",a:[
+["Есть понятный режим, который получается соблюдать","nutrition"],
+["В будни стараюсь, а в выходные всё сбивается","nutrition"],
+["Часто ем на ходу и не понимаю, сколько примерно получается","nutrition"],
+["Сильно ограничиваю себя, потом переедаю","nutrition"]]},
+{q:"Ты отслеживаешь изменения?",a:[
+["Смотрю на вес, фото или замеры и сравниваю несколько недель","tracking"],
+["Ориентируюсь только на весы день ото дня","tracking"],
+["Ничего не записываю, оцениваю по ощущениям","tracking"],
+["Проверяю всё часто и расстраиваюсь из-за каждого колебания","tracking"]]},
+{q:"Как ты обычно восстанавливаешься?",a:[
+["Сплю достаточно и примерно в одно время","recovery"],
+["Сон часто короткий или сбитый","recovery"],
+["Тренируюсь даже когда сильно устал(а)","recovery"],
+["Не уверен(а), сколько отдыха мне нужно","recovery"]]},
+{q:"Что чаще всего мешает придерживаться плана?",a:[
+["Не понимаю, что именно делать на тренировках","training"],
+["Сложно наладить питание без жёстких запретов","nutrition"],
+["Работа, стресс или недосып","recovery"],
+["Быстро теряю интерес, если не вижу быстрых изменений","tracking"]]},
+{q:"Если посмотреть на последние 6–8 недель, что ближе?",a:[
+["План менялся несколько раз, не успел(а) проверить его","training"],
+["Тренировки были, а питание гуляло","nutrition"],
+["Режим и сон были нестабильными","recovery"],
+["Не могу сказать: не отслеживал(а) прогресс","tracking"]]}
+];
+const results={
+training:{title:"Похоже, сейчас мешает отсутствие понятной системы тренировок",body:"Регулярность — хорошее начало. Следующий шаг — выбрать план и дать ему время, чтобы понять, что работает.",steps:["Оставь основные упражнения на несколько недель.","Записывай вес и повторы, чтобы видеть, растёт ли нагрузка.","Меняй план по причине, а не просто от скуки."]},
+nutrition:{title:"Похоже, стоит начать с питания, которое можно соблюдать",body:"Жёсткие запреты часто трудно выдерживать. Обычно полезнее собрать спокойный режим, который подходит твоим будням.",steps:["Начни с регулярных приёмов пищи и привычных продуктов.","Добавляй источник белка в основные приёмы пищи.","Смотри на общую картину недели, а не на один «идеальный» день."]},
+recovery:{title:"Похоже, режим и восстановление могут тормозить прогресс",body:"Тренировки дают нагрузку, а организму ещё нужно успевать восстановиться. Иногда расписание важнее дополнительного подхода.",steps:["Попробуй стабилизировать время сна.","Запланируй тренировки на реальные свободные окна.","Оставь дни отдыха и следи за самочувствием."]},
+tracking:{title:"Похоже, пока трудно понять, что именно работает",body:"Вес и внешний вид могут меняться неравномерно. Несколько простых отметок помогут увидеть тенденцию без ежедневной тревоги.",steps:["Выбери 2–3 показателя: тренировки, вес по средней за неделю, фото или замеры.","Сравнивай результаты раз в несколько недель.","Не делай вывод по одному взвешиванию или одному дню."]}
+};
+let index=0, selected=Array(questions.length).fill(null);
+const questionEl=document.getElementById("question"),answersEl=document.getElementById("answers"),counter=document.getElementById("counter"),pct=document.getElementById("pct"),fill=document.getElementById("fill"),back=document.getElementById("back");
+function render(){const q=questions[index];counter.textContent="Вопрос "+(index+1)+" из "+questions.length;pct.textContent=Math.round((index+1)/questions.length*100)+"%";fill.style.width=((index+1)/questions.length*100)+"%";questionEl.textContent=q.q;answersEl.replaceChildren();q.a.forEach((item,n)=>{const b=document.createElement("button");b.type="button";b.className="answer";b.innerHTML=item[0]+" <small>"+(selected[index]===n?"Выбрано":"")+"</small>";b.onclick=()=>{selected[index]=n;if(index<questions.length-1){index++;render()}else showResult()};answersEl.appendChild(b)});back.disabled=index===0}
+function showResult(){const tally={training:0,nutrition:0,recovery:0,tracking:0};selected.forEach((n,i)=>{if(n!==null)tally[questions[i].a[n][1]]++});const key=Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];const r=results[key];document.getElementById("quiz").classList.add("hide");const box=document.getElementById("result");box.innerHTML='<div class="resultlabel">ТВОЙ РЕЗУЛЬТАТ</div><h2>'+r.title+'</h2><p>'+r.body+'</p><div class="resultcard"><b>Вот с чего я советую начать:</b><ol class="steps">'+r.steps.map(x=>'<li>'+x+'</li>').join("")+'</ol></div><div class="soft"><h3>Хочешь понять, как это применить к твоей ситуации?</h3><p>Напиши мне в Telegram и расскажи о своей цели. Я подскажу, с чего начать, и объясню, как проходит моё онлайн-сопровождение.</p><a class="cta" href="https://t.me/AlexGenshe" target="_blank" rel="noreferrer">Напиши мне в Telegram <span>↗</span></a></div>';box.classList.add("show")}
+back.onclick=()=>{if(index>0){index--;render()}};render();
+</script></body></html>
+
+
+
+
